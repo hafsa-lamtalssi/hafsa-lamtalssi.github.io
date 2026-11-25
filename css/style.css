@@ -180,6 +180,14 @@ section{padding-block:clamp(64px,9vw,120px);border-top:1px solid var(--rule)}
 .hike figcaption{display:grid;gap:2px;margin-top:12px}
 .hike-place{font-family:var(--serif);font-style:italic;font-size:1.1rem}
 .hike-meta{color:var(--accent)}
+.hike.trip .trip-card{aspect-ratio:4/5;display:flex;flex-direction:column;justify-content:space-between;gap:16px;padding:clamp(18px,2vw,26px);border:1px solid var(--rule);background:var(--paper-2);color:var(--ink-2)}
+.trip-route{width:100%;height:auto;overflow:visible}
+.trip-route path{fill:none;stroke:var(--ink);stroke-width:1.4;stroke-dasharray:5 6;stroke-linecap:round}
+.trip-route circle{fill:var(--ink)}
+.trip-route circle.end{fill:var(--accent)}
+.trip-title{margin:0;font-family:var(--serif);font-size:clamp(2.1rem,3.2vw,2.8rem);line-height:1;letter-spacing:-.02em;color:var(--ink)}
+.trip-title em{color:var(--accent)}
+.trip-sub{margin:8px 0 0;font-family:var(--serif);font-style:italic}
 @media (max-width:760px){
   .hike-intro{grid-template-columns:1fr}
   .hike,.hike.lead{flex-basis:78vw}
