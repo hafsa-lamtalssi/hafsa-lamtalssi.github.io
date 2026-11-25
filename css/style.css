@@ -158,6 +158,36 @@ section{padding-block:clamp(64px,9vw,120px);border-top:1px solid var(--rule)}
 .path h3{font-size:clamp(1.6rem,3vw,2.4rem);font-style:italic}
 .path span{text-align:right;color:var(--ink-2)}
 
+/* Randonnée — carnet de route */
+.hike-intro{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,.8fr);gap:clamp(24px,5vw,72px);align-items:end;margin-bottom:clamp(36px,5vw,56px)}
+.hike-lede{margin:0;font-family:var(--serif);font-size:clamp(1.35rem,2.2vw,1.7rem);line-height:1.4}
+.hike-note{margin:0;padding-top:16px;border-top:1px solid var(--rule);font-family:var(--serif);font-style:italic;color:var(--ink-2)}
+.hike-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding-block:10px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);color:var(--ink-2)}
+.hike-nav{display:inline-flex;align-items:center;gap:6px}
+.hike-nav button{min-width:44px;min-height:44px;background:none;border:1px solid var(--rule);color:var(--ink);font:inherit;font-size:1rem;cursor:pointer;transition:background .25s,color .25s}
+.hike-nav button:hover{background:var(--ink);color:var(--paper)}
+.hike-nav button:disabled{opacity:.3;cursor:default;background:none;color:var(--ink)}
+.hike-count{min-width:7ch;white-space:nowrap;text-align:center;font-variant-numeric:tabular-nums}
+.hike-strip{display:flex;gap:clamp(16px,2.5vw,32px);overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding-inline:0;padding-block:clamp(24px,3vw,36px) 12px;scrollbar-width:thin;scrollbar-color:var(--ink) transparent;overscroll-behavior-x:contain}
+.hike-strip:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.hike{flex:0 0 clamp(220px,26vw,340px);margin:0;scroll-snap-align:start}
+.hike.lead{flex-basis:clamp(300px,52vw,700px)}
+.hike .ph{aspect-ratio:4/5}
+.hike.lead .ph{aspect-ratio:3/2}
+.hike:nth-child(even){margin-top:clamp(0px,4vw,48px)}
+.hike .ph img{transition:transform 1.2s cubic-bezier(.2,.7,.2,1)}
+.hike:hover .ph img{transform:scale(1.04)}
+.hike figcaption{display:grid;gap:2px;margin-top:12px}
+.hike-place{font-family:var(--serif);font-style:italic;font-size:1.1rem}
+.hike-meta{color:var(--accent)}
+@media (max-width:760px){
+  .hike-intro{grid-template-columns:1fr}
+  .hike,.hike.lead{flex-basis:78vw}
+  .hike.lead .ph{aspect-ratio:4/5}
+  .hike:nth-child(even){margin-top:0}
+}
+@media (prefers-reduced-motion:reduce){.hike-strip{scroll-behavior:auto}}
+
 /* Contact */
 .contact .sec-title{font-size:clamp(3.4rem,10vw,9rem)}
 .contact-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(40px,7vw,112px)}
