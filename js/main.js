@@ -187,6 +187,43 @@ var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: red
   new IntersectionObserver(function (e) { folio.classList.toggle('show', !e[0].isIntersecting); }).observe(cover);
 })();
 
+// Randonnée : boutons ← → et compteur du carnet de route
+(function () {
+  var strip = document.querySelector('.hike-strip');
+  if (!strip) return;
+  var items = strip.querySelectorAll('.hike');
+  var prev = document.querySelector('.hike-prev'), next = document.querySelector('.hike-next');
+  var count = document.querySelector('.hike-count');
+  var total = items.length;
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function current() {
+    var left = strip.scrollLeft, best = 0, d = Infinity;
+    items.forEach(function (it, i) {
+      var dd = Math.abs(it.offsetLeft - strip.offsetLeft - left);
+      if (dd < d) { d = dd; best = i; }
+    });
+    return best;
+  }
+  function sync() {
+    var i = current();
+    var end = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4;
+    if (end) i = total - 1;
+    if (count) count.textContent = pad(i + 1) + ' / ' + pad(total);
+    if (prev) prev.disabled = strip.scrollLeft <= 4;
+    if (next) next.disabled = end;
+  }
+  function go(dir) {
+    var i = Math.max(0, Math.min(total - 1, current() + dir));
+    var reduce = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    strip.scrollTo({ left: items[i].offsetLeft - strip.offsetLeft, behavior: reduce ? 'auto' : 'smooth' });
+  }
+  if (prev) prev.addEventListener('click', function () { go(-1); });
+  if (next) next.addEventListener('click', function () { go(1); });
+  strip.addEventListener('scroll', function () { window.requestAnimationFrame(sync); }, { passive: true });
+  window.addEventListener('resize', sync);
+  sync();
+})();
+
 // Un mot pour les recruteurs qui ouvrent la console du navigateur
 try {
   console.log('%cH.L.', 'font:italic 32px Georgia,serif;color:#6b1e23');
