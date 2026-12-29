@@ -23,7 +23,7 @@
 
     en: {
       'hero.role': 'Web developer in Brussels',
-      'hero.pitch': 'I turn mock-ups into websites that work, from phone to big screen.',
+      'hero.pitch': 'I build websites, from front end to back end.',
       'o.code': 'Code you can rely on',
       'o.code.p': 'I take a mock-up and turn it into a real website, front end and back end, with care for readability and accessibility.',
       'o.eye': 'A graphic designer\'s eye',
@@ -107,7 +107,7 @@
 
     nl: {
       'hero.role': 'Webontwikkelaar in Brussel',
-      'hero.pitch': 'Ik maak van ontwerpen websites die werken, van gsm tot groot scherm.',
+      'hero.pitch': 'Ik bouw websites, van front-end tot back-end.',
       'o.code': 'Code waar je op kunt bouwen',
       'o.code.p': 'Ik maak van een ontwerp een echte website, front-end en back-end, met aandacht voor leesbaarheid en toegankelijkheid.',
       'o.eye': 'Het oog van een grafisch ontwerper',
