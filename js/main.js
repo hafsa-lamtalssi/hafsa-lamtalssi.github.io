@@ -62,7 +62,7 @@ function t(key, fr) { return window.T ? window.T(key, fr) : fr; }
   }
 })();
 
-// Formulaire de contact : envoi vers contact.php sans recharger la page
+// Formulaire de contact : envoi vers Formspree sans recharger la page
 (function () {
   var form = document.querySelector('.contact-form');
   if (!form) return;
@@ -103,88 +103,15 @@ function t(key, fr) { return window.T ? window.T(key, fr) : fr; }
 
 var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-// Ouverture animée : retire l'écran H.L. à la fin (ou au clic)
+// Éventail d'Abanico Law : les lames s'ouvrent quand la carte arrive à l'écran
 (function () {
-  var root = document.documentElement;
-  if (!root.classList.contains('intro-on')) return;
-  var intro = document.querySelector('.intro');
-  function fin() {
-    if (!root.classList.contains('intro-on')) return;
-    try { sessionStorage.setItem('intro-vue', '1'); } catch (e) {}
-    if (intro) intro.style.display = 'none';
-    root.classList.add('intro-done'); // garde les délais de l'entrée de la couverture
-    root.classList.remove('intro-on');
-  }
-  if (intro) {
-    intro.addEventListener('animationend', function (e) { if (e.animationName === 'intro-out') fin(); });
-    intro.addEventListener('click', function () { root.classList.add('intro-skip'); fin(); });
-  }
-  setTimeout(fin, 3200); // sécurité
-})();
-
-// Titres de section qui apparaissent au défilement
-(function () {
-  if (calme || !('IntersectionObserver' in window)) return;
-  var els = document.querySelectorAll('.sec-title, .pull, .spread blockquote');
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); }
-    });
-  }, { rootMargin: '0px 0px -12% 0px' });
-  els.forEach(function (el) {
-    var r = el.getBoundingClientRect();
-    if (r.top < window.innerHeight * 0.88) return; // déjà visible : on ne cache rien
-    el.classList.add('reveal');
-    io.observe(el);
-  });
-})();
-
-// Curseur personnalisé : un point et un cercle qui grandit au survol des liens
-(function () {
-  if (calme || !window.matchMedia || !window.matchMedia('(pointer: fine)').matches) return;
-  var root = document.documentElement;
-  var dot = document.createElement('div'); dot.className = 'cursor-dot';
-  var ring = document.createElement('div'); ring.className = 'cursor-ring';
-  document.body.appendChild(ring); document.body.appendChild(dot);
-  root.classList.add('has-cursor');
-
-  var x = -100, y = -100, rx = -100, ry = -100, running = false;
-  function loop() {
-    rx += (x - rx) * 0.18; ry += (y - ry) * 0.18;
-    dot.style.transform = 'translate3d(' + x + 'px,' + y + 'px,0)';
-    ring.style.transform = 'translate3d(' + rx + 'px,' + ry + 'px,0)';
-    if (Math.abs(x - rx) > 0.1 || Math.abs(y - ry) > 0.1) requestAnimationFrame(loop); else running = false;
-  }
-  document.addEventListener('pointermove', function (e) {
-    if (e.pointerType !== 'mouse') return;
-    x = e.clientX; y = e.clientY;
-    root.classList.add('cursor-on');
-    var t = e.target;
-    root.classList.toggle('cursor-hover', !!t.closest('a, button, label, .copy'));
-    root.classList.toggle('cursor-text', !!t.closest('input, textarea'));
-    if (!running) { running = true; requestAnimationFrame(loop); }
-  });
-  document.addEventListener('pointerdown', function () { root.classList.add('cursor-down'); });
-  document.addEventListener('pointerup', function () { root.classList.remove('cursor-down'); });
-  document.documentElement.addEventListener('mouseleave', function () { root.classList.remove('cursor-on'); });
-})();
-
-// Folio : indique la rubrique et la page du magazine en cours de lecture
-(function () {
-  var folio = document.querySelector('.folio');
-  if (!folio || !('IntersectionObserver' in window)) return;
-  var sec = folio.querySelector('.folio-sec'), pg = folio.querySelector('.folio-p');
-  var sections = document.querySelectorAll('main section');
-  var io = new IntersectionObserver(function (entries) {
-    entries.forEach(function (en) {
-      if (!en.isIntersecting) return;
-      var spans = en.target.querySelectorAll('.sec-head span');
-      if (spans.length === 2) { sec.textContent = spans[0].textContent; pg.textContent = spans[1].textContent; }
-    });
-  }, { rootMargin: '-45% 0px -50% 0px' });
-  sections.forEach(function (s) { io.observe(s); });
-  var cover = document.querySelector('.cover');
-  new IntersectionObserver(function (e) { folio.classList.toggle('show', !e[0].isIntersecting); }).observe(cover);
+  var fan = document.querySelector('.fan');
+  if (!fan || calme || !('IntersectionObserver' in window)) return;
+  fan.classList.add('closed');
+  var io = new IntersectionObserver(function (e) {
+    if (e[0].isIntersecting) { fan.classList.remove('closed'); io.disconnect(); }
+  }, { threshold: 0.5 });
+  io.observe(fan);
 })();
 
 // Randonnée : boutons ← → et compteur du carnet de route
@@ -195,7 +122,6 @@ var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: red
   var prev = document.querySelector('.hike-prev'), next = document.querySelector('.hike-next');
   var count = document.querySelector('.hike-count');
   var total = items.length;
-  function pad(n) { return (n < 10 ? '0' : '') + n; }
   function current() {
     var left = strip.scrollLeft, best = 0, d = Infinity;
     items.forEach(function (it, i) {
@@ -208,7 +134,7 @@ var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: red
     var i = current();
     var end = strip.scrollLeft + strip.clientWidth >= strip.scrollWidth - 4;
     if (end) i = total - 1;
-    if (count) count.textContent = pad(i + 1) + ' / ' + pad(total);
+    if (count) count.textContent = (i + 1) + ' / ' + total;
     if (prev) prev.disabled = strip.scrollLeft <= 4;
     if (next) next.disabled = end;
   }
@@ -226,6 +152,6 @@ var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: red
 
 // Un mot pour les recruteurs qui ouvrent la console du navigateur
 try {
-  console.log('%cH.L.', 'font:italic 32px Georgia,serif;color:#6b1e23');
+  console.log('%cH.L.', 'font:700 32px sans-serif;color:#6b1e23');
   console.log('Vous inspectez le code ? C\'est bon signe.\nJe cherche un stage en développement web : hafsalamtalssi294@gmail.com');
 } catch (e) {}
