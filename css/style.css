@@ -4,12 +4,15 @@
 
 @font-face{font-family:"Bricolage Grotesque";font-weight:200 800;font-display:swap;src:url("../fonts/bricolage-grotesque-latin.woff2") format("woff2")}
 @font-face{font-family:"Inter Tight";font-weight:100 900;font-display:swap;src:url("../fonts/inter-tight-latin.woff2") format("woff2")}
+@font-face{font-family:"Bodoni Moda";font-weight:400;font-display:block;src:url("../fonts/bodoni-moda-latin-400-normal.woff2") format("woff2")}
+@font-face{font-family:"Bodoni Moda";font-style:italic;font-weight:400;font-display:block;src:url("../fonts/bodoni-moda-latin-400-italic.woff2") format("woff2")}
 
 :root{
   --paper:#f7f3ec; --tint:#ece4d8; --card:#fffdf9; --ink:#1d1213; --ink-2:#5f5150; --line:#d8ccbd;
   --accent:#7a1f27;
   --wine:#5a161c; --wine-2:#74232b; --rose:#f0c3bd; --cream:#fbf3e9; /* identiques en clair et en sombre */
   --r:24px; --r-s:12px;
+  --mono-hl:"Bodoni Moda","Didot",Georgia,serif; /* réservé au monogramme H.L. */
   --display:"Bricolage Grotesque","Helvetica Neue",Arial,sans-serif;
   --sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;
   color-scheme:light;
@@ -53,9 +56,11 @@ section{padding-block:clamp(72px,9vw,128px)}
 .btn:disabled{opacity:.6;cursor:wait}
 
 /* En-tête */
-header.site{position:sticky;top:0;z-index:20;background:var(--wine);color:var(--cream);padding-top:env(safe-area-inset-top,0)}
+header.site{position:sticky;top:0;z-index:20;background:var(--wine);color:var(--cream);padding-top:env(safe-area-inset-top,0);transition:background-color .3s}
+header.site.top:not(:has(nav.open)){background:transparent}
 .bar{display:flex;align-items:center;justify-content:space-between;gap:20px;min-height:68px}
-.mark{font:700 1.2rem/1 var(--display);letter-spacing:-.02em;text-decoration:none;white-space:nowrap;padding-block:12px}
+.mark{font:400 1.9rem/1 var(--mono-hl);text-decoration:none;white-space:nowrap;padding-block:8px}
+.mark em{color:var(--rose)}
 nav.main ul{display:flex;gap:clamp(16px,2.4vw,32px)}
 nav.main a{display:block;padding-block:10px;text-decoration:none;font-weight:500}
 nav.main a:hover{text-decoration:underline}
@@ -73,15 +78,49 @@ nav.main a:hover{text-decoration:underline}
 .lang-menu button[aria-pressed="true"]{color:var(--accent);font-weight:600}
 .menu-btn{display:none}
 
-/* Accueil */
-.hero{background:var(--wine);color:var(--cream);overflow:hidden}
-.hero-grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(32px,5vw,80px);align-items:center;padding-block:clamp(20px,3vw,40px) clamp(48px,6vw,80px)}
-.who{display:flex;flex-wrap:wrap;gap:2px 14px;font:500 clamp(1.1rem,1.6vw,1.35rem)/1.35 var(--sans);letter-spacing:0;color:var(--rose)}
+/* Accueil : la photo occupe la gauche et se fond dans le bordeaux ; le regard mène à la phrase */
+.hero{position:relative;margin-top:-68px;background:var(--wine);color:var(--cream);overflow:hidden}
+.hero-photo{position:absolute;left:0;top:0;width:68%;height:100%;object-fit:cover;object-position:55% 32%;-webkit-mask-image:linear-gradient(90deg,#000 52%,transparent 98%);mask-image:linear-gradient(90deg,#000 52%,transparent 98%)}
+.hero::before{content:"";position:absolute;inset:0 0 auto;height:130px;z-index:1;background:linear-gradient(#2b0a0dd9,transparent)}
+.hero-grid{position:relative;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);align-items:center;min-height:clamp(520px,100svh,860px);padding-block:92px 40px}
+.hero-text{grid-column:2}
+.who{display:flex;flex-wrap:wrap;gap:0 14px;font:500 clamp(1.05rem,1.5vw,1.3rem)/1.35 var(--sans);letter-spacing:0;color:var(--rose)}
 .who b{font-weight:600;color:var(--cream)}
-.pitch{display:block;margin-top:22px;font-weight:700;font-size:clamp(2.6rem,6vw,5.4rem);line-height:1;letter-spacing:-.035em}
-.tagline{margin-top:28px;font-size:clamp(1.15rem,1.7vw,1.4rem);line-height:1.4}
-.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
-.hero-photo img{width:100%;height:min(74vh,680px);min-height:440px;object-fit:cover;object-position:45% 60%;border-radius:var(--r)}
+.pitch{display:block;margin-top:clamp(12px,2vh,22px);font-weight:750;font-size:clamp(2.5rem,min(5.5vw,13vh),5.3rem);line-height:.96;letter-spacing:-.045em}
+.p1,.p2{display:block;width:max-content;white-space:nowrap}
+.p1{color:var(--rose)}
+.p2{padding-bottom:.1em}
+.p2::after{content:"";display:inline-block;width:.09em;height:.78em;margin-left:.08em;vertical-align:-.06em;background:var(--rose)}
+.tagline{margin-top:clamp(10px,2vh,24px);font-size:clamp(1.1rem,1.6vw,1.35rem);line-height:1.4}
+.actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:clamp(18px,3vh,32px)}
+
+/* Entrée de l'accueil : la seconde phrase s'écrit comme du code */
+:root{--d:.1s}
+:root.intro-on,:root.intro-done{--d:2.1s}
+:root.intro-skip{--d:.1s}
+.hero-photo{animation:zoom 1.8s cubic-bezier(.2,.7,.2,1) var(--d) both}
+.p1{animation:up .8s cubic-bezier(.2,.8,.2,1) calc(var(--d) + .15s) both}
+.p2{animation:type .8s steps(11) calc(var(--d) + .85s) both}
+.p2::after{animation:blink 1s steps(1) calc(var(--d) + 1.7s) 5}
+@keyframes zoom{from{transform:scale(1.07)}}
+@keyframes up{from{opacity:0;transform:translateY(28px)}}
+@keyframes type{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% -5% -10% 0)}}
+@keyframes blink{50%{opacity:0}}
+
+/* Écran d'ouverture : le monogramme H.L. */
+.intro{display:none}
+.intro-on .intro{display:grid;place-content:center;justify-items:center;gap:22px;position:fixed;inset:0;z-index:300;background:#120708;color:var(--cream);cursor:pointer;animation:intro-out .95s cubic-bezier(.76,0,.24,1) 1.75s forwards}
+.intro-on body{overflow:hidden}
+.intro-mark{display:flex;align-items:baseline;font:400 clamp(5.5rem,17vw,12rem)/.95 var(--mono-hl)}
+.intro-mark .m{overflow:hidden;padding:0 .04em .06em}
+.intro-mark .m span{display:inline-block;animation:rise 1s cubic-bezier(.2,.8,.2,1) .15s both}
+.intro-mark .l span{font-style:italic;color:var(--rose);animation-delay:.32s}
+.intro-rule{height:1px;width:0;background:currentColor;animation:rule .9s cubic-bezier(.6,0,.2,1) .7s forwards}
+.intro-sub{opacity:0;font-size:1.1rem;animation:fade .7s ease 1s forwards}
+@keyframes intro-out{to{transform:translateY(-100%);visibility:hidden}}
+@keyframes rise{from{transform:translateY(105%)}}
+@keyframes rule{to{width:min(220px,50vw)}}
+@keyframes fade{to{opacity:1}}
 
 /* Projets */
 .work{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(18px,2.2vw,28px);margin-top:clamp(32px,4vw,56px)}
@@ -135,7 +174,7 @@ nav.main a:hover{text-decoration:underline}
 
 /* À propos */
 .about-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:clamp(32px,6vw,96px);align-items:start}
-.about-photo{width:100%;aspect-ratio:1.15;object-fit:cover;object-position:45% 50%;border-radius:var(--r)}
+.about-photo{width:100%;aspect-ratio:1;object-fit:cover;object-position:50% 72%;border-radius:var(--r)}
 .facts{margin-top:20px}
 .facts div{display:grid;grid-template-columns:90px minmax(0,1fr);gap:16px;padding-block:9px;border-bottom:1px solid var(--line)}
 .facts div:last-child{border:0}
@@ -208,8 +247,10 @@ footer.site{background:var(--wine);color:var(--rose);padding-block:0 28px;font-s
   .about-text{order:-1}
 }
 @media (max-width:760px){
-  .hero-grid,.work,.featured,.offer-row,.path-grid{grid-template-columns:minmax(0,1fr)}
-  .hero-photo img{height:auto;min-height:0;aspect-ratio:1;object-position:50% 72%}
+  .hero-photo{position:static;width:100%;height:min(58svh,440px);object-position:34% 20%;-webkit-mask-image:linear-gradient(#000 60%,transparent);mask-image:linear-gradient(#000 60%,transparent)}
+  .hero-grid{display:block;min-height:0;padding-block:0 48px;margin-top:-36px}
+  .pitch{font-size:min(11.8vw,5rem)}
+  .work,.featured,.offer-row,.path-grid{grid-template-columns:minmax(0,1fr)}
   .fan{padding:0 24px 28px}
 }
 @media (max-width:480px){
@@ -219,7 +260,6 @@ footer.site{background:var(--wine);color:var(--rose);padding-block:0 28px;font-s
 }
 @media (max-width:359px){
   .bar{gap:8px}
-  .mark{font-size:1rem}
   .tools{gap:4px}
   .icon-btn{padding:0 8px}
 }
@@ -230,4 +270,5 @@ footer.site{background:var(--wine);color:var(--rose);padding-block:0 28px;font-s
 @media print{
   header.site,.actions,.contact-form,.hike-nav{display:none}
   .hero,.contact,.featured,footer.site{background:#fff;color:#000}
+  .hero-photo,.intro{display:none!important}
 }

@@ -103,6 +103,31 @@ function t(key, fr) { return window.T ? window.T(key, fr) : fr; }
 
 var calme = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+// Ouverture animée : retire l'écran H.L. à la fin (ou au clic)
+(function () {
+  var root = document.documentElement;
+  if (!root.classList.contains('intro-on')) return;
+  var intro = document.querySelector('.intro');
+  function fin() {
+    if (!root.classList.contains('intro-on')) return;
+    try { sessionStorage.setItem('intro-vue', '1'); } catch (e) {}
+    intro.style.display = 'none';
+    root.classList.add('intro-done'); // garde les délais de l'entrée de l'accueil
+    root.classList.remove('intro-on');
+  }
+  intro.addEventListener('animationend', function (e) { if (e.animationName === 'intro-out') fin(); });
+  intro.addEventListener('click', function () { root.classList.add('intro-skip'); fin(); });
+  setTimeout(fin, 3200); // sécurité
+})();
+
+// En-tête transparent sur la photo d'accueil, plein dès qu'on défile
+(function () {
+  var head = document.querySelector('header.site');
+  function sync() { head.classList.toggle('top', window.scrollY < 24); }
+  window.addEventListener('scroll', sync, { passive: true });
+  sync();
+})();
+
 // Éventail d'Abanico Law : les lames s'ouvrent quand la carte arrive à l'écran
 (function () {
   var fan = document.querySelector('.fan');
